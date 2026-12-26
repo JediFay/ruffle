@@ -1,0 +1,26 @@
+name: Build Ruffle (OpenBSD 8.0)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: vmactions/openbsd-vm@v1
+        with:
+          release: "8.0"
+          mem: 12288
+          cpu: 4
+          prepare: pkg_add rust cmake git gtk+3 jdk
+          run: |
+            ulimit -d 10485760
+            cargo build --locked --package ruffle_desktop --profile dist --features jpegxr
+            strip target/dist/ruffle_desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruffle-openbsd-8.0-amd64
+          path: target/dist/ruffle_desktop
